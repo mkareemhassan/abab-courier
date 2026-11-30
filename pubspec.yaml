@@ -1,0 +1,18 @@
+name: abab_courier
+description: تطبيق مندوب ع الباب
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.2
+  geolocator: ^13.0.1
+  url_launcher: ^6.3.1
+  shared_preferences: ^2.3.2
+
+flutter:
+  uses-material-design: true

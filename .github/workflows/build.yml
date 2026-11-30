@@ -1,0 +1,52 @@
+name: Build Courier APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Create Android scaffold
+        run: |
+          flutter create --org com.eco --project-name abab_courier --platforms android scaffold_tmp
+          cp -r scaffold_tmp/android ./android
+          rm -rf scaffold_tmp
+
+      - name: Patch AndroidManifest (permissions + queries + label)
+        run: |
+          python3 - <<'PY'
+          import re
+          p = 'android/app/src/main/AndroidManifest.xml'
+          s = open(p, encoding='utf-8').read()
+          perms = ('\n    <uses-permission android:name="android.permission.INTERNET"/>'
+                   '\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>'
+                   '\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>')
+          s = re.sub(r'(<manifest[^>]*>)', lambda m: m.group(1) + perms, s, count=1)
+          intents = ('\n        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>'
+                     '\n        <intent><action android:name="android.intent.action.DIAL"/><data android:scheme="tel"/></intent>')
+          s = s.replace('<queries>', '<queries>' + intents, 1)
+          s = s.replace('android:label="abab_courier"', 'android:label="ع الباب - مندوب"')
+          open(p, 'w', encoding='utf-8').write(s)
+          PY
+
+      - run: flutter pub get
+      - run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: abab-courier-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
