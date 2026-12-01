@@ -14,8 +14,8 @@ class Api {
               headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: jsonEncode(body))
           .timeout(const Duration(seconds: 20));
       return jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
-    } catch (_) {
-      return {'ok': false, 'err': 'net'};
+    } catch (e) {
+      return {'ok': false, 'err': 'net', 'dbg': e.toString()};
     }
   }
 

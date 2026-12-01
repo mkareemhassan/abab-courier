@@ -112,7 +112,7 @@ class _LoginScreenState extends State<LoginScreen> {
         err = r['err'] == 'locked'
             ? 'محاولات كتير غلط، جرّب بعد ربع ساعة'
             : r['err'] == 'net'
-                ? 'مشكلة في الاتصال'
+                ? 'مشكلة في الاتصال\n${r['dbg'] ?? ''}'
                 : 'بيانات الدخول غلط';
       });
     }
