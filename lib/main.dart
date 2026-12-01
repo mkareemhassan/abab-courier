@@ -5,6 +5,82 @@ import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'api.dart';
+// -------- ثيم ع الباب: نفس ستايل السايت --------
+import 'package:google_fonts/google_fonts.dart';
+
+const kOrange = Color(0xFFFF6B1A);
+const kOrange2 = Color(0xFFFF8A3D);
+const kNavy = Color(0xFF0B1F3A);
+const kBg = Color(0xFFFFF7EE);
+const kMuted = Color(0xFF7A6F60);
+const kBorder = Color(0xFFEADFCE);
+const kInputBg = Color(0xFFFFFDF9);
+
+ThemeData ababTheme() {
+  final base = ThemeData(
+    useMaterial3: true,
+    colorScheme: ColorScheme.fromSeed(
+        seedColor: kOrange, primary: kOrange, secondary: kNavy, surface: Colors.white),
+  );
+  final r14 = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: kBorder, width: 2));
+  return base.copyWith(
+    scaffoldBackgroundColor: kBg,
+    textTheme: GoogleFonts.cairoTextTheme(base.textTheme),
+    appBarTheme: AppBarTheme(
+      backgroundColor: kNavy,
+      foregroundColor: Colors.white,
+      elevation: 0,
+      centerTitle: true,
+      titleTextStyle: GoogleFonts.cairo(
+          color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
+    ),
+    cardTheme: CardThemeData(
+      color: Colors.white,
+      elevation: 3,
+      shadowColor: kNavy.withOpacity(.12),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      margin: const EdgeInsets.only(top: 8),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: kInputBg,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      border: r14,
+      enabledBorder: r14,
+      focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: kOrange, width: 2)),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: kOrange,
+        foregroundColor: Colors.white,
+        minimumSize: const Size.fromHeight(50),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        textStyle: GoogleFonts.cairo(fontSize: 16, fontWeight: FontWeight.w700),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: kOrange,
+        side: const BorderSide(color: kOrange, width: 2),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        textStyle: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+          foregroundColor: kMuted,
+          textStyle: GoogleFonts.cairo(fontWeight: FontWeight.w600)),
+    ),
+    snackBarTheme:
+        const SnackBarThemeData(backgroundColor: kNavy, behavior: SnackBarBehavior.floating),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(color: kOrange),
+  );
+}
+
 
 void main() => runApp(const CourierApp());
 
@@ -14,10 +90,7 @@ class CourierApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
         title: 'ع الباب - مندوب',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0B1F3A)),
-        ),
+        theme: ababTheme(),
         builder: (context, child) => Directionality(textDirection: TextDirection.rtl, child: child!),
         home: const Root(),
       );
