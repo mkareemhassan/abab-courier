@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'api.dart';
+import 'admin.dart';
 // -------- ثيم ع الباب: نفس ستايل السايت --------
 import 'package:google_fonts/google_fonts.dart';
 
@@ -109,6 +111,9 @@ class Root extends StatefulWidget {
 class _RootState extends State<Root> {
   bool ready = false;
   String? name;
+  String? role;
+  List<String> statuses = [];
+  List<String> markaz = [];
 
   @override
   void initState() {
@@ -116,16 +121,29 @@ class _RootState extends State<Root> {
     SharedPreferences.getInstance().then((p) {
       Api.token = p.getString('token');
       name = p.getString('name');
+      role = p.getString('role');
+      try {
+        statuses = (jsonDecode(p.getString('statuses') ?? '[]') as List).map((e) => e.toString()).toList();
+        markaz = (jsonDecode(p.getString('markaz') ?? '[]') as List).map((e) => e.toString()).toList();
+      } catch (_) {}
       setState(() => ready = true);
     });
   }
 
-  Future<void> loggedIn(String token, String n) async {
+  Future<void> loggedIn(String token, String n, String r, List<String> st, List<String> mk) async {
     final p = await SharedPreferences.getInstance();
     await p.setString('token', token);
     await p.setString('name', n);
+    await p.setString('role', r);
+    await p.setString('statuses', jsonEncode(st));
+    await p.setString('markaz', jsonEncode(mk));
     Api.token = token;
-    setState(() => name = n);
+    setState(() {
+      name = n;
+      role = r;
+      statuses = st;
+      markaz = mk;
+    });
   }
 
   Future<void> logout() async {
@@ -133,21 +151,30 @@ class _RootState extends State<Root> {
     final p = await SharedPreferences.getInstance();
     await p.remove('token');
     await p.remove('name');
+    await p.remove('role');
+    await p.remove('statuses');
+    await p.remove('markaz');
     Api.token = null;
-    setState(() => name = null);
+    setState(() {
+      name = null;
+      role = null;
+      statuses = [];
+      markaz = [];
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     if (!ready) return const Scaffold(body: Center(child: CircularProgressIndicator()));
     if (Api.token == null) return LoginScreen(onLoggedIn: loggedIn);
+    if (role == 'admin') return AdminHome(statuses: statuses, markaz: markaz, onLogout: logout);
     return HomeScreen(name: name ?? 'مندوب', onLogout: logout);
   }
 }
 
 // ---------------- تسجيل الدخول ----------------
 class LoginScreen extends StatefulWidget {
-  final Future<void> Function(String token, String name) onLoggedIn;
+  final Future<void> Function(String token, String name, String role, List<String> statuses, List<String> markaz) onLoggedIn;
   const LoginScreen({super.key, required this.onLoggedIn});
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -168,17 +195,21 @@ class _LoginScreenState extends State<LoginScreen> {
     final r = await Api.post({'action': 'login', 'user': u.text.trim(), 'pass': p.text});
     if (!mounted) return;
     if (r['ok'] == true) {
-      if (r['role'] != 'courier') {
+      final role = r['role']?.toString() ?? '';
+      if (role != 'courier' && role != 'admin') {
         Api.token = r['token']?.toString();
         Api.post({'action': 'logout'});
         Api.token = null;
         setState(() {
           busy = false;
-          err = 'الحساب ده مش حساب مندوب';
+          err = 'الحساب ده مش حساب مندوب ولا صاحب المشروع';
         });
         return;
       }
-      await widget.onLoggedIn(r['token'].toString(), (r['courier']?['name'] ?? 'مندوب').toString());
+      final st = ((r['statuses'] as List?) ?? []).map((e) => e.toString()).toList();
+      final mk = ((r['markaz'] as List?) ?? []).map((e) => e.toString()).toList();
+      final displayName = role == 'admin' ? 'صاحب المشروع' : (r['courier']?['name'] ?? 'مندوب').toString();
+      await widget.onLoggedIn(r['token'].toString(), displayName, role, st, mk);
     } else {
       setState(() {
         busy = false;
@@ -197,7 +228,7 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Center(
             child: ListView(shrinkWrap: true, padding: const EdgeInsets.all(24), children: [
               const Text('ع الباب 🚚', textAlign: TextAlign.center, style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold)),
-              const Text('دخول المندوب', textAlign: TextAlign.center),
+              const Text('دخول المندوب وصاحب المشروع', textAlign: TextAlign.center),
               const SizedBox(height: 24),
               TextField(controller: u, decoration: const InputDecoration(labelText: 'اسم المستخدم', border: OutlineInputBorder())),
               const SizedBox(height: 12),
