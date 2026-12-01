@@ -54,6 +54,16 @@ jobs:
             fi
           done
 
+      - name: Enable core library desugaring (flutter_local_notifications)
+        run: |
+          f=android/app/build.gradle.kts
+          if [ -f "$f" ]; then
+            printf '\nandroid {\n    compileOptions {\n        isCoreLibraryDesugaringEnabled = true\n    }\n}\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n' >> "$f"
+          else
+            f=android/app/build.gradle
+            printf '\nandroid {\n    compileOptions {\n        coreLibraryDesugaringEnabled true\n    }\n}\ndependencies {\n    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.4"\n}\n' >> "$f"
+          fi
+
       - run: flutter pub get
       - run: dart run flutter_launcher_icons
       - run: flutter build apk --release --split-per-abi
