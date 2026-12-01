@@ -231,7 +231,15 @@ class _LoginScreenState extends State<LoginScreen> {
         body: SafeArea(
           child: Center(
             child: ListView(shrinkWrap: true, padding: const EdgeInsets.all(24), children: [
-              const Text('ع الباب 🚚', textAlign: TextAlign.center, style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold)),
+              Center(
+                child: Container(
+                  height: 90,
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+                  child: Image.asset('assets/logo.png'),
+                ),
+              ),
+              const SizedBox(height: 10),
               const Text('دخول المندوب وصاحب المشروع', textAlign: TextAlign.center),
               const SizedBox(height: 24),
               TextField(controller: u, decoration: const InputDecoration(labelText: 'اسم المستخدم', border: OutlineInputBorder())),
