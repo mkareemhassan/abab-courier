@@ -43,6 +43,14 @@ jobs:
           open(p, 'w', encoding='utf-8').write(s)
           PY
 
+      - name: Disable release lint (plugin lint crash workaround)
+        run: |
+          for f in android/app/build.gradle.kts android/app/build.gradle; do
+            if [ -f "$f" ]; then
+              printf '\nandroid {\n    lint {\n        abortOnError = false\n        checkReleaseBuilds = false\n    }\n}\n' >> "$f"
+            fi
+          done
+
       - run: flutter pub get
       - run: flutter build apk --release --split-per-abi
 
