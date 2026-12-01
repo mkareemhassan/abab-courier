@@ -34,12 +34,15 @@ jobs:
           s = open(p, encoding='utf-8').read()
           perms = ('\n    <uses-permission android:name="android.permission.INTERNET"/>'
                    '\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>'
-                   '\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>')
+                   '\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>'
+                   '\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>')
           s = re.sub(r'(<manifest[^>]*>)', lambda m: m.group(1) + perms, s, count=1)
           intents = ('\n        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>'
                      '\n        <intent><action android:name="android.intent.action.DIAL"/><data android:scheme="tel"/></intent>')
           s = s.replace('<queries>', '<queries>' + intents, 1)
           s = s.replace('android:label="abab_courier"', 'android:label="ع الباب - مندوب"')
+          s = re.sub(r'(<application[^>]*>)', lambda m: m.group(1) +
+                     '\n        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="orders"/>', s, count=1)
           open(p, 'w', encoding='utf-8').write(s)
           PY
 

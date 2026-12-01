@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'api.dart';
 import 'admin.dart';
+import 'push.dart';
 // -------- ثيم ع الباب: نفس ستايل السايت --------
 import 'package:google_fonts/google_fonts.dart';
 
@@ -127,6 +128,7 @@ class _RootState extends State<Root> {
         markaz = (jsonDecode(p.getString('markaz') ?? '[]') as List).map((e) => e.toString()).toList();
       } catch (_) {}
       setState(() => ready = true);
+      unawaited(Push.init());
     });
   }
 
@@ -138,6 +140,7 @@ class _RootState extends State<Root> {
     await p.setString('statuses', jsonEncode(st));
     await p.setString('markaz', jsonEncode(mk));
     Api.token = token;
+    unawaited(Push.init());
     setState(() {
       name = n;
       role = r;
@@ -147,6 +150,7 @@ class _RootState extends State<Root> {
   }
 
   Future<void> logout() async {
+    unawaited(Push.unregister());
     if (Api.token != null) Api.post({'action': 'logout'});
     final p = await SharedPreferences.getInstance();
     await p.remove('token');
